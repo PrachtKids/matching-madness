@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จับคู่ยอดน้ำมหาสนุก</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_11-01@1.0/LINESeedSansTH_W_Rg.woff2');
+        
+        @font-face {
+            font-family: 'LINE Seed Sans TH';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_11-01@1.0/LINESeedSansTH_W_Rg.woff2') format('woff2');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
+        body {
+            font-family: 'LINE Seed Sans TH', 'Sarabun', 'Kanit', sans-serif;
+            background: url('https://lh3.googleusercontent.com/d/1n7UXBu2ATO7vM8SNTfrFjpp4kPJb5H-m') center/cover no-repeat, linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .water-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        .card {
+            aspect-ratio: 3/4;
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: scale(1.05);
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        
+/* Peek open (preview) without affecting match logic */
+.card.peek .card-inner { transform: rotateY(180deg); }
+.card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            color: white;
+            font-size: 2rem;
+        }
+        
+        .card-back {
+            background: white;
+            transform: rotateY(180deg);
+            font-size: 2rem;
+            border: 3px solid #3b82f6;
+            flex-direction: column;
+        }
+        
+        .card-front img, .card-back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        
+        .tier1 { border-color: #10b981; }
+        .tier2 { border-color: #f59e0b; }
+        .tier3 { border-color: #ef4444; animation: glow 2s ease-in-out infinite alternate; }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #ef4444; }
+            to { box-shadow: 0 0 20px #ef4444, 0 0 30px #ef4444; }
+        }
+        
+        .mascot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            z-index: 1000;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .shuffle-animation {
+            animation: shuffle 1s ease-in-out;
+        }
+        
+        @keyframes shuffle {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(0.8) rotate(-5deg); }
+            75% { transform: scale(0.8) rotate(5deg); }
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #10b981 0%, #3b82f6 50%, #8b5cf6 100%);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .floating-message {
+            position: fixed;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            pointer-events: none;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.8), 0 0 40px rgba(59, 130, 246, 0.6);
+            animation: floatingMessage 2s ease-out forwards;
+        }
+        
+        @keyframes floatingMessage {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px) scale(0.8);
+            }
+            20% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0px) scale(1.06);
+            }
+            80% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(-30px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-50px) scale(0.9);
+            }
+        }
+        
+        @keyframes floatingAnswerMessage {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            15% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            85% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+        }
+        
+        .card-popup {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 2000;
+            width: 280px;
+            animation: cardPopup 3s ease-out forwards;
+        }
+
+        @keyframes cardPopup {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.8);
+            }
+            20% {
+                opacity: 1;
+                transform: translateY(0px) scale(1.05);
+            }
+            80% {
+                opacity: 1;
+                transform: translateY(0px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.9);
+            }
+        }
+        
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1999;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .collection-item {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .collection-item:hover {
+            transform: scale(1.1);
+        }
+        
+        .time-warning {
+            animation: timeWarning 0.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes timeWarning {
+            0% {
+                box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+            }
+            100% {
+                box-shadow: 0 0 30px rgba(239, 68, 68, 0.8);
+            }
+        }
+        
+        .quiz-timer {
+            animation: quizTimer 1s ease-in-out infinite;
+        }
+        
+        @keyframes quizTimer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .paused-bar {
+            background: linear-gradient(90deg, #6b7280 0%, #9ca3af 50%, #6b7280 100%) !important;
+            animation: pausedPulse 2s ease-in-out infinite !important;
+        }
+        
+        @keyframes pausedPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        
+        .screen-shake {
+            animation: screenShake 0.6s ease-in-out;
+        }
+        
+        @keyframes screenShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .reveal-flash {
+            animation: revealFlash 0.5s ease-out;
+        }
+        
+        @keyframes revealFlash {
+            0% { background-color: rgba(255, 255, 255, 0); }
+            50% { background-color: rgba(255, 255, 255, 0.3); }
+            100% { background-color: rgba(255, 255, 255, 0); }
+        }
+        
+        .singleton-fade {
+            animation: singletonFade 0.8s ease-out forwards;
+        }
+        
+        @keyframes singletonFade {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+            100% { opacity: 0; transform: scale(0.8); }
+        }
+        
+        .game-grid {
+            grid-template-columns: repeat(4, 1fr);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 480px) {
+            .game-grid {
+                gap: 8px;
+                max-width: 100%;
+            }
+            
+            .floating-message {
+                font-size: 1.5rem;
+                top: 25%;
+            }
+            
+            .card-popup {
+                width: 90vw;
+            }
+        }
+        
+        @media (min-width: 481px) and (max-width: 768px) {
+            .game-grid {
+                gap: 12px;
+                max-width: 500px;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .game-grid {
+                gap: 16px;
+                max-width: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="water-bg">
+        </div>
+
+    <div class="mascot cursor-pointer" id="mascot">
+        <div class="w-full h-full bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg border-4 border-white hover:scale-110 transition-transform">
+            <svg width="40" height="40" viewBox="0 0 100 100" class="text-white">
+                <path d="M50 10 C30 30, 30 50, 50 70 C70 50, 70 30, 50 10 Z" fill="currentColor"/>
+                <circle cx="40" cy="45" r="3" fill="white"/>
+                <circle cx="60" cy="45" r="3" fill="white"/>
+                <path d="M35 55 Q50 65 65 55" stroke="white" stroke-width="2" fill="none"/>
+            </svg>
+        </div>
+        
+        <div id="mascotMessage" class="absolute bottom-full right-0 mb-2 bg-white rounded-lg shadow-lg p-3 max-w-xs hidden">
+            <div class="text-sm text-gray-800 font-medium" id="mascotText"></div>
+            <div class="absolute top-full right-4 w-0 h-0 border-l-8 border-r-8 border-t-8 border-transparent border-t-white"></div>
+        </div>
+    </div>
+
+    <div id="registrationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+          <div class="text-center mb-6">
+    <img src="https://drive.google.com/thumbnail?id=1te_YUOOZ5q-WgSIoAW-Ug9NyjBz-eOqs&sz=w1000" 
+         alt="เกมจับคู่ยอดน้ำมหาสนุก" 
+         class="mx-auto mb-2 w-auto h-20">
+
+    <h2 class="text-xl font-semibold text-gray-700 mb-4">YodNam Matching Madness</h2>
+    <p class="text-gray-600">กรุณากรอกข้อมูลเพื่อเริ่มเล่น</p>
+</div>
+            <form id="registrationForm" class="space-y-4">
+                <input type="text" id="playerName" placeholder="ชื่อ-นามสกุล *" required 
+                       class="w-full p-3 border-2 border-blue-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                <input type="text" id="playerPosition" placeholder="ตำแหน่ง *" required 
+                       class="w-full p-3 border-2 border-blue-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                <input type="text" id="playerDepartment" placeholder="สังกัด/หน่วยงาน *" required 
+                       class="w-full p-3 border-2 border-blue-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                <input type="tel" id="playerPhone" placeholder="เบอร์โทรภายใน" 
+                       class="w-full p-3 border-2 border-blue-300 rounded-lg focus:border-blue-500 focus:outline-none">
+                
+                <div class="flex items-center justify-between gap-3">
+                    <button type="button" id="howToBtn"
+                        class="flex-1 bg-white border border-blue-200 text-blue-700 rounded-lg px-4 py-2 font-medium hover:bg-blue-50 transition-colors">
+                        วิธีเล่น & กติกา
+                    </button>
+                </div>
+
+<button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                    เริ่มเล่นเกม
+                </button>
+            </form>
+            
+            <div class="mt-6 pt-4 border-t">
+            
+            </div>
+        </div>
+    </div>
+
+    <div id="gameScreen" class="hidden min-h-screen p-2 md:p-4">
+        <div class="bg-white bg-opacity-90 backdrop-blur-sm rounded-2xl p-4 mb-4 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex-1">
+                <div class="text-xs text-gray-600">ผู้เล่น</div>
+                <div id="playerInfo" class="font-semibold text-blue-600 text-sm"></div>
+            </div>
+
+            <div class="flex-1 w-full max-w-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="text-sm text-gray-600 font-semibold">เวลาที่เหลือ</div>
+                    <div class="flex items-center gap-2">
+                        <div id="pauseIndicator" class="hidden text-sm bg-gray-500 text-white px-2 py-1 rounded-full">⏸️ PAUSED</div>
+                        <div id="timeDisplay" class="text-xl font-bold text-blue-600">01:30</div>
+                    </div>
+                </div>
+                <div class="relative w-full h-4 bg-gray-200 rounded-full overflow-hidden">
+                    <div id="timeProgressBar" class="progress-bar absolute top-0 left-0 h-full rounded-full transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+                </div>
+            </div>
+            
+            <div class="flex-1 w-full flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div>
+                        <div class="text-sm text-gray-600">คะแนน</div>
+                        <div id="scoreDisplay" class="text-2xl font-bold text-green-600">0</div>
+                    </div>
+                    <div>
+                        <div class="text-sm text-gray-600">High Score</div>
+                        <div id="highScoreDisplay" class="text-2xl font-bold text-yellow-600">0</div>
+                    </div>
+                    <div>
+                        <div class="text-sm text-gray-600">คู่ที่สะสม</div>
+                        <div id="pairsDisplay" class="text-2xl font-bold text-purple-600">0</div>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button id="showStatsBtn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                        สถิติ
+                    </button>
+                    <button id="restartBtn" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
+                        เริ่มใหม่
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-4">
+            <div class="flex-1">
+                <div id="gameBoard" class="game-grid grid gap-3 max-w-4xl mx-auto">
+                    </div>
+            </div>
+
+            <div class="w-full lg:w-80 bg-white bg-opacity-90 backdrop-blur-sm rounded-2xl p-4 shadow-lg">
+                <h3 class="text-lg font-bold text-blue-600 mb-4">กองไพ่สะสม</h3>
+                <div class="text-sm text-gray-600 mb-4">
+                    <div>คู่ที่เก็บได้: <span id="collectedPairs" class="font-bold text-blue-600">0</span></div>
+                    <div>คะแนนจากกอง: <span id="collectionScore" class="font-bold text-green-600">0</span></div>
+                </div>
+                <div id="collectionPile" class="grid grid-cols-4 gap-2 max-h-64 overflow-y-auto">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="quizModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="text-2xl font-bold text-blue-600 mb-4">🧠 QUIZ TIME!</div>
+                <div class="flex items-center justify-center mb-4">
+                    <div class="text-lg text-gray-600">เวลาตอบ:</div>
+                    <div id="quizTimer" class="text-2xl font-bold text-red-600 ml-2 quiz-timer">15</div>
+                    <div class="text-lg text-gray-600 ml-1">วิ</div>
+                </div>
+                <p id="quizQuestion" class="text-gray-700 mb-6 text-left"></p>
+                <div id="quizOptions" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="statsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-blue-600 mb-4">📊 สถิติส่วนตัว</h2>
+                <div id="personalStats" class="space-y-3 text-left">
+                    </div>
+                <button id="closeStatsBtn" class="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="leaderboardModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-lg w-full mx-4 shadow-2xl">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-bold text-yellow-600 mb-4">🏆 Leaderboard Top 10</h2>
+                <div id="leaderboardList" class="space-y-2 max-h-64 overflow-y-auto">
+                    </div>
+                <button id="closeLeaderboardBtn" class="mt-6 w-full bg-yellow-600 text-white py-3 rounded-lg font-semibold hover:bg-yellow-700 transition-colors">
+                    ปิด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameOverModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl text-center">
+            <div class="text-4xl font-bold text-red-600 mb-4">⏰ หมดเวลา!</div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">สรุปผลการเล่น</h2>
+            
+            <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 mb-6">
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">ผู้เล่น:</span>
+                        <span id="finalPlayerName" class="text-xl font-bold text-gray-800"></span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">คะแนนรอบนี้:</span>
+                        <span id="finalScore" class="text-2xl font-bold text-green-600"></span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">คู่ที่สะสม:</span>
+                        <span id="finalPairs" class="text-xl font-bold text-blue-600"></span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">Quiz ตอบถูก:</span>
+                        <span id="finalQuizCorrect" class="text-xl font-bold text-purple-600"></span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">Quiz หมวดการให้บริการทุกช่องทาง คะแนน:</span>
+                        <span id="finalQuiz7" class="text-xl font-bold text-purple-600"></span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">Quiz หมวดการให้บริการธุรกิจที่เกี่ยวเนื่อง คะแนน:</span>
+                        <span id="finalQuiz11" class="text-xl font-bold text-purple-600"></span>
+                    </div>
+                    <div class="flex justify-between items-center border-t pt-2">
+                        <span class="text-gray-700">High Score:</span>
+                        <span id="finalHighScore" class="text-xl font-bold text-yellow-600"></span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-700">เล่นไปแล้ว:</span>
+                        <span id="finalGamesPlayed" class="text-lg font-bold text-gray-600"></span>
+                        <span class="text-gray-600">ครั้ง</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="newRecord" class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white p-4 rounded-xl mb-6 hidden animate-pulse">
+                <div class="text-2xl font-bold">🎉 ทำลายสถิติ!</div>
+                <div class="text-lg">High Score ใหม่!</div>
+            </div>
+            
+            <div class="flex gap-3">
+                <button id="playAgainBtn" class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                    เล่นอีกครั้ง
+                </button>
+                <button id="backToStartBtn" class="flex-1 bg-gray-500 text-white py-3 rounded-lg font-semibold hover:bg-gray-600 transition-colors">
+                    กลับหน้าแรก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions for card 7 (Contact channels + MWA onMobile app)
+        const card7Questions = [
+            {
+                question: "Call Center ของการประปานครหลวง คือเลขใด?",
+                options: ["1115", "1125", "1135", "1025", "1105"],
+                correct: 1
+            },
+            {
+                question: "เบอร์โทรศัพท์สำนักงานใหญ่ กปน. คือเลขใด?",
+                options: ["02-2504-0123", "02-3000-1125", "02-2004-0123", "02-2500-1234", "02-2504-0000"],
+                correct: 0
+            },
+            {
+                question: "อีเมลกลางสำหรับติดต่อประชาชนของ กปน. คืออีเมลใด?",
+                options: ["info@mwa.co.th", "contact@mwa.co.th", "mwa1125@mwa.co.th", "customer@mwa.co.th", "service@mwa.co.th"],
+                correct: 2
+            },
+            {
+                question: "เว็บไซต์ทางการของ กปน. คือ URL ใด?",
+                options: ["www.mwa.co.th", "www.mwa.com", "www.waternba.com", "www.mwanetwork.co.th", "www.mwa-service.com"],
+                correct: 0
+            },
+            {
+                question: "แอป MWA onMobile เวอร์ชันล่าสุด คือเวอร์ชันใด?",
+                options: ["1", "3", "5", "7", "9"],
+                correct: 1
+            },
+            {
+                question: "ข้อใดคือขั้นตอนการแจ้งปัญหา ท่อแตกรั่ว ผ่านแอป MWA onMobile?",
+                options: ["กดส่งบน Facebook Messenger", "กด บริการ\ ท่อแตกรั่ว", "กดส่งอีเมล", "กดปุ่มโทรหา 1125 ในแอป", "กดฟีเจอร์ SMS"],
+                correct: 1
+            },
+            {
+                question: "ช่องทางใดเป็นช่องทางสื่อสารบน Facebook ทางการของ กปน.",
+                options: ["MWABangkok", "MWAThailand", "MWA1125", "MWAYODNAM", "MWAOnMobile"],
+                correct: 1
+            },
+            {
+                question: "บริการใบแจ้งหนี้ค่าน้ำประปาแบบออนไลน์ของการประปานครหลวงเรียกว่าอะไร?",
+                options: ["MWA Easy Pay", "MWA e-Bill Service", "MWA Smart Pay", "MWA Water Bill Online", "MWA onMobile Plus"],
+                correct: 1
+            },
+            {
+                question: "ในแอป MWA onMobile มีฟีเจอร์เสริมใดที่ให้ผู้ใช้งานสะสมแต้มจากการชำระค่าน้ำเพื่อนำไปแลกของรางวัล?",
+                options: ["MWA Bonus", "MWA Gift", "MWA Reward", "MWA Point", "MWA Plus"],
+                correct: 3
+            },
+            {
+                question: "หากผู้ใช้งานต้องการตรวจสอบปริมาณการใช้น้ำย้อนหลังของตนเอง บนแอป MWA onMobile จะต้องเข้าเมนูใด?",
+                options: ["การชำระค่าน้ำ > สถานะการชำระ", "ทะเบียนลูกค้า > ประวัติการใช้น้ำ", "บริการออนไลน์ > ตรวจสอบบิล", "ศูนย์ช่วยเหลือ > ข้อมูลการใช้น้ำ", "ตั้งค่า > ประวัติการใช้งาน"],
+                correct: 1
+            }
+        ];
+
+        // Quiz questions for card 11 (Water tank cleaning + One Stop Service)
+        const card11Questions = [
+            {
+                question: "ข้อใดคือขั้นตอนแรกในการล้างถังพักน้ำอย่างถูกวิธี?",
+                options: ["เติมคลอรีนลงในถังทันที", "ระบายน้ำเก่าออกจากถังให้หมด", "ใช้แปรงขัดพื้นผิวด้านในทันที", "ปล่อยน้ำประปาใหม่เข้าไป", "ปิดฝาถังให้สนิท"],
+                correct: 1
+            },
+            {
+                question: "ในการล้างถังพักน้ำหลังจากล้างสิ่งสกปรกออกแล้ว ต้องใช้น้ำผสมคลอรีนในอัตราส่วนเท่าใด?",
+                options: ["5 มล./น้ำ 1 ลิตร", "5 มล./น้ำ 5 ลิตร", "5 มล./น้ำ 10 ลิตร", "10 มล./น้ำ 10 ลิตร", "10 มล./น้ำ 100 ลิตร"],
+                correct: 2
+            },
+            {
+                question: "ในการล้างถังพักน้ำควรทิ้งน้ำผสมคลอรีนที่ฉีดล้างถังไว้นานกี่นาที ก่อนจะล้างออก?",
+                options: ["10 นาที", "20 นาที", "30 นาที", "45 นาที", "60 นาที"],
+                correct: 2
+            },
+            {
+                question: "ในการล้างถังพักน้ำ หลังการใช้น้ำผสมคลอรีนที่ฉีดล้างถังเรียบร้อยแล้ว ต้องทำอย่างไรต่อ?",
+                options: ["ปล่อยให้น้ำคลอรีนแห้งเอง", "ระบายน้ำคลอรีนออกแล้วปล่อยน้ำประปาใหม่เข้าแทน", "เติมคลอรีนซ้ำอีกครั้ง", "ปิดถังทันที", "ใช้น้ำประปาผสมสารฟอกขาว"],
+                correct: 1
+            },
+            {
+                question: "เหตุผลสำคัญที่ควรล้างถังพักน้ำสม่ำเสมอคืออะไร?",
+                options: ["เพื่อให้น้ำประปามีกลิ่นคลอรีนแรงขึ้น", "เพื่อป้องกันตะกอนและเชื้อโรคสะสมในถัง", "เพื่อให้ถังน้ำดูใหม่ตลอดเวลา", "เพื่อช่วยให้ถังไม่รั่วซึม", "เพื่อใช้เป็นกิจกรรมฝึกอบรม"],
+                correct: 1
+            },
+            {
+                question: "หากผู้ใช้น้ำต้องการขอรับบริการล้างถังพักน้ำจาก กปน. ควรติดต่อช่องทางใด?",
+                options: ["เคาน์เตอร์เซเว่นอีเลฟเว่น", "โทร 1115", "แอปพลิเคชัน MWA onMobile", "ส่งอีเมลถึงผู้ว่าการ", "แจ้งผ่านเฟซบุ๊กส่วนตัวของพนักงาน"],
+                correct: 2
+            },
+            {
+                question: "ขั้นตอนที่ถูกต้องที่สุดของการล้างถังน้ำตามลำดับคือข้อใด?",
+                options: ["ระบายน้ำ → เติมน้ำใหม่ → ใช้คลอรีน → ขัดถัง", "ขัดถัง → เติมคลอรีน → ระบายน้ำออก → เติมน้ำใหม่", "ระบายน้ำ → ขัดล้างสิ่งสกปรก → ฉีดน้ำผสมคลอรีน → ทิ้งไว้ 30 นาที → เติมน้ำประปาใหม่", "ปิดฝาถัง → เติมคลอรีน → เติมน้ำใหม่", "ระบายน้ำ → ปิดฝาถังทันที"],
+                correct: 2
+            },
+            {
+                question: "ควรล้างถังพักน้ำบ่อยแค่ไหน?",
+                options: ["ทุกเดือน", "ทุก 3 เดือน", "ทุก 6 เดือน – 1 ปี", "ทุก 2 ปี", "ไม่จำเป็นถ้าใช้น้ำประปา"],
+                correct: 2
+            },
+            {
+                question: "ข้อใด ไม่ใช่ บริการที่อยู่ใน \"MWA One Stop Service\"?",
+                options: ["สำรวจท่อรั่วภายในบ้าน", "วางท่อประปาภายในบ้าน", "ขอรับบริการล้างถังพักน้ำ", "จำหน่ายสินค้าที่ระลึก กปน.", "ทดสอบคุณภาพน้ำ"],
+                correct: 3
+            },
+            {
+                question: "\"MWA One Stop Service\" ของการประปานครหลวง มีวัตถุประสงค์หลักคืออะไร?",
+                options: ["ให้บริการจ่ายบิลค่าน้ำอย่างเดียว", "รวมการให้บริการงานประปาหลายด้านไว้ในจุดเดียว", "เป็นศูนย์ Call Center สำรอง", "ใช้สำหรับการขายน้ำดื่มบrรจุขวดของ กปน.", "ให้บริการเฉพาะงานก่อสร้างท่อใหม่"],
+                correct: 1
+            }
+        ];
+
+        // Card weight system for deck replenishment
+        const cardWeights = {
+            1: 10,  // คะแนน x3
+            2: 10,  // คะแนน x2
+            3: 8,   // หยุดเวลา 5 วิ
+            4: 5,   // หักคะแนน 10%
+            5: 8,   // +10 วินาที
+            6: 6,   // ใบ้ตำแหน่งคู่
+            7: 10,  // Quiz ช่องทางติดต่อ
+            8: 5,   // สลับการ์ดทั้งกระดาน
+            9: 5,   // โชว์ทุกใบ 3 วิ
+            10: 8,  // +10% คะแนน
+            11: 10, // Quiz ล้างถัง/One Stop Service
+            12: 5   // x2 คะแนน 10 วิ + เวลา +5s
+        };
+
+        // Game configuration
+        const SPEED_BONUS_MAX = 300;
+        const QUIZ_TIME_LIMIT = 15;
+        const QUIZ_COOLDOWN = 10000; // 10 seconds
+
+        // Game state
+        let gameState = {
+            timeLeft: 90,
+            score: 0,
+            flippedCards: [],
+            matchedPairs: 0,
+            gameTimer: null,
+            shuffleTimer: null,
+            playerData: null,
+            collectedCards: [],
+            collectionScore: 0,
+            gameEnded: false,
+            messageQueue: [],
+            quizCorrect: 0,
+            quizTotal: 0,
+            quizStats: {7: {shown: 0, correct: 0}, 11: {shown: 0, correct: 0}},
+            quizTimer: null,
+            quizTimeLeft: QUIZ_TIME_LIMIT,
+            firstTimeCards: new Set(), // Track first-time special cards
+            usedCard7Questions: new Set(), // Track used questions for card 7
+            usedCard11Questions: new Set(), // Track used questions for card 11
+            card7QuizCount: 0, // Track quiz count for card 7
+            card11QuizCount: 0, // Track quiz count for card 11
+            deck: [], // Cards waiting to be placed on board
+            boardCards: [], // Current cards on the 4x4 board
+            gamePaused: false, // Track if game is paused for quiz
+            lastQuizTime: 0, // Track last quiz time for cooldown
+        };
+
+        // Card data with Google Drive images (fixed URLs)
+        const cardData = [
+            { 
+                id: 1, 
+                name: 'การ์ด 1', 
+                effect: 'คะแนนคูณ 3!', 
+                multiplier: 3,
+                tier: 'tier3',
+                image: 'https://lh3.googleusercontent.com/d/1AbvL_tI7UCdkN6sYxNfty2LepusH2aaX'
+            },
+            { 
+                id: 2, 
+                name: 'การ์ด 2', 
+                effect: 'คะแนนคูณ 2!', 
+                multiplier: 2,
+                tier: 'tier2',
+                image: 'https://lh3.googleusercontent.com/d/1lAxJBVIC7Wyu3_9goTTAL70G3Lmi_W3I'
+            },
+            { 
+                id: 3, 
+                name: 'การ์ด 3', 
+                effect: 'หยุดเวลา 5 วิ!', 
+                special: 'freeze',
+                tier: 'tier2',
+                image: 'https://lh3.googleusercontent.com/d/1a5x974f-BWaFyIPbbAavleKzGWDbRa27'
+            },
+            { 
+                id: 4, 
+                name: 'การ์ด 4', 
+                effect: 'หักคะแนน 10%!', 
+                special: 'penalty',
+                tier: 'tier1',
+                image: 'https://lh3.googleusercontent.com/d/1eZx843_JHhTZ3-PujyWjucY_vCd3HECd'
+            },
+            { 
+                id: 5, 
+                name: 'การ์ด 5', 
+                effect: '+5 วินาที!', 
+                special: 'time',
+                tier: 'tier2',
+                image: 'https://lh3.googleusercontent.com/d/1bGToX71Hf1gPAWFaYYieuMfz0FggVlkc'
+            },
+            { 
+                id: 6, 
+                name: 'การ์ด 6', 
+                effect: 'ใบ้ตำแหน่งคู่!', 
+                special: 'hint',
+                tier: 'tier2',
+                image: 'https://lh3.googleusercontent.com/d/18AiCJ2Bu2HJmrQDutm0pbaJZEXBn1Dym'
+            },
+            { 
+                id: 7, 
+                name: 'การ์ด 7', 
+                effect: 'สุ่มคำถามพิเศษ! ตอบให้ถูกเพื่อรับโบนัสคะแนน', 
+                special: 'quiz',
+                tier: 'tier2',
+                image: 'https://lh3.googleusercontent.com/d/1p7hY4BPmY2Y_1wKQZ6NXm6C2AweekXiD'
+            },
+            { 
+                id: 8, 
+                name: 'การ์ด 8', 
+                effect: 'สลับตำแหน่งการ์ดทั้งกระดาน!', 
+                special: 'shuffle',
+                tier: 'tier2',
+                image: 'https://lh3.googleusercontent.com/d/1ZJST-Ih1S9KWz0LvtlIU5GwRhvFkvclr'
+            },
+            { 
+                id: 9, 
+                name: 'การ์ด 9', 
+                effect: 'โชว์ทุกใบ 3 วิ!', 
+                special: 'reveal',
+                tier: 'tier2',
+                image: 'https://lh3.googleusercontent.com/d/1vEkZlUknM4vcjHxt08PcJen3RckySDBf'
+            },
+            { 
+                id: 10, 
+                name: 'การ์ด 10', 
+                effect: 'โบนัส +10% คะแนน!', 
+                special: 'bonus',
+                tier: 'tier1',
+                image: 'https://lh3.googleusercontent.com/d/1LFyQILtZsbEXM7Ye3H4C6USSHHU0ROS4'
+            },
+            { 
+                id: 11, 
+                name: 'การ์ด 11', 
+                effect: 'สุ่มคำถามพิเศษ! ตอบให้ถูกเพื่อรับโบนัสคะแนน', 
+                special: 'quiz',
+                tier: 'tier2',
+                image: 'https://lh3.googleusercontent.com/d/1YsoqlChwZcsRGjvUL0-iq6qafB9VqzNR'
+            },
+            { 
+                id: 12, 
+                name: 'การ์ด 12', 
+                effect: 'x2 คะแนน 10 วิ + เวลา +3s!', 
+                special: 'ultimate',
+                tier: 'tier3',
+                image: 'https://lh3.googleusercontent.com/d/1WNJsflFSoBZZG8PJctp-7svB7bjcz4RH'
+            }
+        ];
+
+        // Mascot messages
+        const mascotMessages = {
+            gameStart: [
+                "สวัสดีครับ! ยินดีต้อนรับสู่เกมจับคู่ยอดน้ำมหาสนุก!",
+                "เริ่มเกมแล้ว! จับคู่ไพ่ให้ได้มากที่สุดนะครับ!",
+                "พร้อมแล้วไหม? มาเริ่มจับคู่ไพ่กันเลย!"
+            ],
+            goodMatch: [
+                "เยี่ยมมาก! จับคู่ได้ถูกต้อง!",
+                "สุดยอด! คุณเก่งจริงๆ!",
+                "ดีมาก! ต่อไปเลย!",
+                "เจ๋งจริง! คะแนนเพิ่มขึ้นแล้ว!"
+            ],
+            wrongMatch: [
+                "ไม่เป็นไร ลองใหม่นะครับ!",
+                "เกือบแล้ว! อย่าท้อ!",
+                "ยังไม่ถูก แต่ไม่เป็นไร!",
+                "ลองดูใหม่อีกครั้งครับ!"
+            ],
+            timeWarning: [
+                "เหลือเวลาไม่มากแล้ว! รีบหน่อยครับ!",
+                "เวลาใกล้หมดแล้ว! เร่งมือหน่อย!",
+                "อีกแป้บเดียวหมดเวลาแล้ว!"
+            ],
+            milestone: [
+                "ว้าว! ทำได้ดีมาก!",
+                "สุดยอดไปเลย! คะแนนโบนัส!",
+                "เก่งมาก! ได้โบนัสพิเศษ!",
+                "ยอดเยี่ยม! คุณเก่งจริงๆ!"
+            ],
+            quiz: [
+                "เวลา Quiz! มาทดสอบความรู้กันครับ!",
+                "คำถามพิเศษมาแล้ว! ตอบให้ถูกนะ!",
+                "Quiz Time! ใช้ความรู้เรื่องน้ำสะอาด!"
+            ],
+            gameEnd: [
+                "เกมจบแล้ว! เล่นได้ดีมากครับ!",
+                "หมดเวลาแล้ว! คะแนนดีมาก!",
+                "จบเกมแล้ว! ขอบคุณที่เล่นนะครับ!"
+            ],
+            random: [
+                "น้ำสะอาดสำคัญมากนะครับ!",
+                "อย่าลืมล้างถังน้ำเป็นประจำ!",
+                "การดูแลน้ำสะอาดเป็นหน้าที่ของเราทุกคน!",
+                "คุณภาพน้ำดี ชีวิตก็ดีตาม!",
+                "มาจับคู่ไพ่กันต่อเถอะ!",
+                "เก่งมาก! เล่นต่อไปเลย!",
+                "สนุกไหม? ผมชอบเล่นกับคุณ!",
+                "น้ำสะอาด = สุขภาพดี!"
+            ]
+        };
+
+        let lastMascotMessage = 0;
+        let mascotMessageTimer = null;
+
+        function showMascotMessage(type) {
+            const messages = mascotMessages[type] || mascotMessages.random;
+            const message = messages[Math.floor(Math.random() * messages.length)];
+            
+            const messageEl = document.getElementById('mascotMessage');
+            const textEl = document.getElementById('mascotText');
+            
+            textEl.textContent = message;
+            messageEl.classList.remove('hidden');
+            
+            // Auto hide after 4 seconds
+            clearTimeout(mascotMessageTimer);
+            mascotMessageTimer = setTimeout(() => {
+                messageEl.classList.add('hidden');
+            }, 4000);
+        }
+
+        function startMascotRandomMessages() {
+            // Show random encouraging messages every 20 seconds
+            setInterval(() => {
+                if (!gameState.gameEnded && Math.random() < 0.7) {
+                    showMascotMessage('random');
+                }
+            }, 20000);
+        }
+
+        // Initialize game
+        function initGame() {
+            setupEventListeners();
+            loadLeaderboard();
+            setupMascotClick();
+        }
+
+        function setupMascotClick() {
+            document.getElementById('mascot').addEventListener('click', () => {
+                // Prevent spam clicking
+                const now = Date.now();
+                if (now - lastMascotMessage < 2000) return;
+                lastMascotMessage = now;
+                
+                showMascotMessage('random');
+            });
+        }
+
+        
+function setupEventListeners() {
+    const regForm = document.getElementById('registrationForm');
+    if (regForm) regForm.addEventListener('submit', handleRegistration);
+
+    const restartBtn = document.getElementById('restartBtn');
+    if (restartBtn) restartBtn.addEventListener('click', restartGame);
+
+    const playAgainBtn = document.getElementById('playAgainBtn');
+    if (playAgainBtn) playAgainBtn.addEventListener('click', restartGame);
+
+    const backToStartBtn = document.getElementById('backToStartBtn');
+    if (backToStartBtn) backToStartBtn.addEventListener('click', backToStart);
+
+    const showStatsBtn = document.getElementById('showStatsBtn');
+    if (showStatsBtn) showStatsBtn.addEventListener('click', showPersonalStats);
+
+    const closeStatsBtn = document.getElementById('closeStatsBtn');
+    if (closeStatsBtn) closeStatsBtn.addEventListener('click', () => {
+        const m = document.getElementById('statsModal');
+        if (m) m.classList.add('hidden');
+    });
+
+    const showLeaderboardBtn = document.getElementById('showLeaderboard');
+    if (showLeaderboardBtn) showLeaderboardBtn.addEventListener('click', showLeaderboard);
+
+    const closeLeaderboardBtn = document.getElementById('closeLeaderboardBtn');
+    if (closeLeaderboardBtn) closeLeaderboardBtn.addEventListener('click', () => {
+        const m = document.getElementById('leaderboardModal');
+        if (m) m.classList.add('hidden');
+    });
+
+    // How To Play modal events
+    const howToBtn = document.getElementById('howToBtn');
+    if (howToBtn) howToBtn.addEventListener('click', openHowToModal);
+
+    const closeHowToBtn = document.getElementById('closeHowToBtn');
+    if (closeHowToBtn) closeHowToBtn.addEventListener('click', closeHowToModal);
+
+    const howToStartBtn = document.getElementById('howToStartBtn');
+    if (howToStartBtn) howToStartBtn.addEventListener('click', () => {
+        closeHowToModal();
+        const nameInput = document.getElementById('playerName');
+        if (nameInput) nameInput.focus();
+    });
+
+    const howToModal = document.getElementById('howToModal');
+    if (howToModal) {
+        howToModal.addEventListener('click', (e) => {
+            if (e.target === howToModal) closeHowToModal();
+        });
+    }
+}
+
+
+        function handleRegistration(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            gameState.playerData = {
+                name: formData.get('playerName') || document.getElementById('playerName').value,
+                position: formData.get('playerPosition') || document.getElementById('playerPosition').value,
+                department: formData.get('playerDepartment') || document.getElementById('playerDepartment').value,
+                phone: formData.get('playerPhone') || document.getElementById('playerPhone').value
+            };
+            
+            startGame();
+        }
+
+        function startGame() {
+            document.getElementById('registrationModal').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            
+            // Display player info
+            document.getElementById('playerInfo').textContent = gameState.playerData.name;
+            
+            // Load and display high score
+            const stats = getPlayerStats();
+            document.getElementById('highScoreDisplay').textContent = stats.highScore;
+            
+            // Reset game state
+            resetGameState();
+            
+            generateCards();
+            startTimer();
+            startShuffleTimer();
+            startMascotRandomMessages();
+            updateDisplay();
+            showFloatingMessage('เริ่มเกมแล้ว! จับคู่ไพ่ให้ได้มากที่สุด!');
+            showMascotMessage('gameStart');
+        }
+
+        function resetGameState() {
+            gameState.timeLeft = 90;
+            gameState.score = 0;
+            gameState.flippedCards = [];
+            gameState.matchedPairs = 0;
+            gameState.collectedCards = [];
+            gameState.collectionScore = 0;
+            gameState.gameEnded = false;
+            gameState.messageQueue = [];
+            gameState.quizCorrect = 0;
+            gameState.quizTotal = 0;
+            gameState.firstTimeCards = new Set();
+            gameState.usedCard7Questions = new Set();
+            gameState.usedCard11Questions = new Set();
+            gameState.card7QuizCount = 0;
+            gameState.card11QuizCount = 0;
+            gameState.deck = [];
+            gameState.boardCards = [];
+            
+            // Clear timers
+            if (gameState.gameTimer) clearInterval(gameState.gameTimer);
+            if (gameState.shuffleTimer) clearInterval(gameState.shuffleTimer);
+            if (gameState.quizTimer) clearInterval(gameState.quizTimer);
+        }
+        
+        function initializeDeck() {
+            gameState.deck = [];
+            cardData.forEach(cardType => {
+                gameState.deck.push({...cardType, uniqueId: `${cardType.id}_pair1`});
+                gameState.deck.push({...cardType, uniqueId: `${cardType.id}_pair2`});
+            });
+            // Shuffle the deck
+            for (let i = gameState.deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameState.deck[i], gameState.deck[j]] = [gameState.deck[j], gameState.deck[i]];
+            }
+        }
+
+        function selectRandomCardByWeight() {
+            // Filter out quiz cards if they've reached their limit
+            const availableCards = cardData.filter(card => {
+                if (card.id === 7 && gameState.card7QuizCount >= 9) return false;
+                if (card.id === 11 && gameState.card11QuizCount >= 9) return false;
+                return true;
+            });
+            
+            // Calculate total weight for available cards
+            const totalWeight = availableCards.reduce((sum, card) => sum + cardWeights[card.id], 0);
+            
+            // Generate random number
+            let random = Math.random() * totalWeight;
+            
+            // Select card based on weight
+            for (const card of availableCards) {
+                random -= cardWeights[card.id];
+                if (random <= 0) {
+                    return {...card, uniqueId: `${card.id}_${Date.now()}_${Math.random()}`};
+                }
+            }
+            
+            // Fallback to first available card
+            const fallback = availableCards[0];
+            return {...fallback, uniqueId: `${fallback.id}_${Date.now()}_${Math.random()}`};
+        }
+
+        function getOrphanCards() {
+            const cardCounts = {};
+            
+            // Count cards on board
+            gameState.boardCards.forEach(card => {
+                cardCounts[card.id] = (cardCounts[card.id] || 0) + 1;
+            });
+            
+            // Find orphan cards (odd count)
+            const orphans = [];
+            Object.entries(cardCounts).forEach(([cardId, count]) => {
+                if (count % 2 === 1) {
+                    orphans.push(parseInt(cardId));
+                }
+            });
+            
+            return orphans;
+        }
+        
+        function selectCardWithOrphanPrevention() {
+            const orphans = getOrphanCards();
+            
+            // If there are orphans, prioritize pairing them
+            if (orphans.length > 0) {
+                const orphanId = orphans[Math.floor(Math.random() * orphans.length)];
+                const cardType = cardData.find(c => c.id === orphanId);
+                return {...cardType, uniqueId: `${cardType.id}_${Date.now()}_${Math.random()}`};
+            }
+            
+            // Otherwise use weighted selection
+            return selectRandomCardByWeight();
+        }
+
+        function drawCardFromDeck() {
+            // If deck is empty, use weighted selection with orphan prevention to ensure pairs
+            if (gameState.deck.length === 0) {
+                const cardType = selectCardWithOrphanPrevention();
+                return {...cardType, uniqueId: `${cardType.id}_${Date.now()}_${Math.random()}`};
+            }
+            
+            // Draw from deck
+            return gameState.deck.pop();
+        }
+
+        function generateCards() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '';
+            
+            // Initialize deck with all 24 cards
+            initializeDeck();
+            
+            // Draw 16 cards from deck for initial board
+            gameState.boardCards = [];
+            for (let i = 0; i < 16; i++) {
+                const card = drawCardFromDeck();
+                gameState.boardCards.push(card);
+            }
+            
+            // Create card elements
+            gameState.boardCards.forEach((card, index) => {
+                const cardElement = createCardElement(card, index);
+                gameBoard.appendChild(cardElement);
+            });
+        }
+
+        function createCardElement(card, index) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card';
+            cardDiv.dataset.cardId = card.id;
+            cardDiv.dataset.uniqueId = card.uniqueId;
+            cardDiv.dataset.effect = card.effect || '';
+            cardDiv.dataset.special = card.special || '';
+            cardDiv.dataset.multiplier = card.multiplier || 1;
+            cardDiv.dataset.tier = card.tier || '';
+            
+            cardDiv.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">
+                        <img src="https://lh3.googleusercontent.com/d/1HSuVSGTn9l7smdH12GFnDPBWFyRDRXq2" alt="Card Back" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="text-white text-2xl font-bold flex items-center justify-center w-full h-full" style="display: none;">?</div>
+                    </div>
+                    <div class="card-back ${card.tier || ''}">
+                        <img src="${card.image}" alt="${card.name}" class="w-full h-full object-cover rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="text-blue-600 text-lg font-bold flex items-center justify-center w-full h-full" style="display: none;">${card.name}</div>
+                    </div>
+                </div>
+            `;
+            
+            cardDiv.addEventListener('click', () => handleCardClick(cardDiv));
+            
+            return cardDiv;
+        }
+
+        function handleCardClick(cardElement) {
+            // Debug log
+            console.log('Card clicked:', cardElement);
+            
+            if (cardElement.classList.contains('flipped') || 
+                gameState.flippedCards.length >= 2 ||
+                gameState.timeLeft <= 0 ||
+                gameState.gameEnded ||
+                gameState.gamePaused) {
+                console.log('Click blocked:', {
+                    flipped: cardElement.classList.contains('flipped'),
+                    tooManyFlipped: gameState.flippedCards.length >= 2,
+                    timeUp: gameState.timeLeft <= 0,
+                    gameEnded: gameState.gameEnded,
+                    paused: gameState.gamePaused
+                });
+                return;
+            }
+            
+            const cardId = parseInt(cardElement.dataset.cardId);
+            
+            cardElement.classList.add('flipped');
+            
+            gameState.flippedCards.push(cardElement);
+            
+            if (gameState.flippedCards.length === 2) {
+                setTimeout(checkMatch, 600);
+            }
+        }
+        
+        function checkMatch() {
+            const [card1, card2] = gameState.flippedCards;
+            const id1 = card1.dataset.cardId;
+            const id2 = card2.dataset.cardId;
+            
+            if (id1 === id2) {
+                handleMatch(card1, card2);
+                showMascotMessage('goodMatch');
+            } else {
+                card1.classList.remove('flipped');
+                card2.classList.remove('flipped');
+                showFloatingMessage('ไม่ตรงกัน ลองใหม่!');
+                showMascotMessage('wrongMatch');
+            }
+            
+            gameState.flippedCards = [];
+            updateDisplay();
+        }
+
+        function handleMatch(card1, card2) {
+            const cardId = parseInt(card1.dataset.cardId);
+            const cardInfo = cardData.find(c => c.id === cardId);
+            
+            // Show special card popup if first time
+            if (!gameState.firstTimeCards.has(cardId)) {
+                gameState.firstTimeCards.add(cardId);
+                showCardPopup(cardInfo);
+            }
+            
+            // Calculate score with collection bonus
+            let baseScore = 100;
+            let collectionBonus = gameState.collectedCards.length * 50; // +50 per collected pair
+            let finalScore = baseScore + collectionBonus;
+            
+            if (cardInfo.multiplier) {
+                finalScore = (baseScore + collectionBonus) * cardInfo.multiplier;
+            }
+            
+            gameState.score += finalScore;
+            gameState.collectionScore += finalScore;
+            gameState.matchedPairs++;
+            
+            // Add to collection
+            addToCollection(cardInfo, finalScore);
+            
+            // Check for milestone bonuses
+            checkCollectionMilestones();
+            
+            // Handle special effects
+            if (cardInfo.special) {
+                handleSpecialEffect(cardInfo.special, cardInfo.effect, cardId);
+            } else if (cardInfo.multiplier && cardInfo.multiplier > 1) {
+                showFloatingMessage(`${cardInfo.effect}`);
+            }
+            
+            // Replace matched cards with new ones
+            setTimeout(() => {
+                replaceMatchedCards(card1, card2);
+            }, 800);
+            
+            updateDisplay();
+        }
+
+        function showCardPopup(cardInfo) {
+            const popup = document.createElement('div');
+            popup.className = 'card-popup w-[280px] md:max-w-md'; 
+            popup.innerHTML = `
+                <div class="bg-white rounded-xl shadow-2xl overflow-hidden border-4 border-blue-200">
+                    <div class="p-4 flex items-center space-x-4">
+                        <div class="w-24 h-32 flex-shrink-0 rounded-lg shadow-lg overflow-hidden border bg-white">
+                            <img src="${cardInfo.image}" alt="${cardInfo.name}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-gray-800 text-lg mb-1">${cardInfo.name}</div>
+                            <div class="bg-gradient-to-r from-blue-400 to-blue-600 text-white px-3 py-1 rounded-xl shadow-lg inline-block">
+                                <div class="text-sm font-bold">${cardInfo.effect}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(popup);
+            
+            setTimeout(() => {
+                if (popup.parentNode) popup.remove();
+            }, 3000);
+        }
+
+        function handleSpecialEffect(special, effectText, cardId) {
+            switch (special) {
+                case 'freeze':
+                    // Pause timer for 5 seconds
+                    const originalTimer = gameState.gameTimer;
+                    clearInterval(gameState.gameTimer);
+                    showFloatingMessage('หยุดเวลา 5 วิ!');
+                    setTimeout(() => {
+                        startTimer();
+                        showFloatingMessage('เวลาเริ่มนับต่อ');
+                    }, 5000);
+                    break;
+                    
+                case 'penalty':
+                    const penalty = Math.floor(gameState.score * 0.1);
+                    gameState.score = Math.max(0, gameState.score - penalty);
+                    document.body.classList.add('screen-shake');
+                    setTimeout(() => document.body.classList.remove('screen-shake'), 600);
+                    showFloatingMessage('หักคะแนน 10%!');
+                    break;
+                    
+                case 'time':
+                    gameState.timeLeft += 5;
+                    showFloatingMessage('+5 วินาที!');
+                    break;
+                    
+                case 'hint':
+                    showHint();
+                    break;
+                    
+                case 'quiz':
+                    // Check quiz limits (9 max, not 10)
+                    if ((cardId === 7 && gameState.card7QuizCount >= 9) || 
+                        (cardId === 11 && gameState.card11QuizCount >= 9)) {
+                        // Give bonus instead of quiz
+                        gameState.score += 50;
+                        showFloatingMessage('โบนัส +50 คะแนน! (เกินจำนวนคำถาม)');
+                    } else {
+                        showQuiz(cardId);
+                    }
+                    break;
+                    
+                case 'shuffle':
+                    showFloatingMessage('สลับตำแหน่งการ์ดทั้งกระดาน!');
+                    setTimeout(() => shuffleCards(), 1000);
+                    break;
+                    
+                case 'reveal':
+                    revealAllCards();
+                    break;
+                    
+                case 'bonus':
+                    const bonus = Math.floor(gameState.score * 0.1);
+                    gameState.score += bonus;
+                    showFloatingMessage('โบนัส +10% คะแนน!');
+                    break;
+                    
+                case 'ultimate':
+                    gameState.timeLeft += 5;
+                    // Double score for next 10 seconds
+                    showFloatingMessage('x2 คะแนน 10 วิ + เวลา +3s!');
+                    break;
+            }
+        }
+
+        function showHint() {
+            const unflippedCards = Array.from(document.querySelectorAll('.card:not(.flipped)'));
+            const cardIds = unflippedCards.map(card => card.dataset.cardId);
+            
+            // Find a matching pair
+            for (let i = 0; i < cardIds.length; i++) {
+                for (let j = i + 1; j < cardIds.length; j++) {
+                    if (cardIds[i] === cardIds[j]) {
+                        unflippedCards[i].style.boxShadow = '0 0 20px #fbbf24';
+                        unflippedCards[j].style.boxShadow = '0 0 20px #fbbf24';
+                        
+                        setTimeout(() => {
+                            unflippedCards[i].style.boxShadow = '';
+                            unflippedCards[j].style.boxShadow = '';
+                        }, 3000);
+                        
+                        showFloatingMessage('ใบ้ตำแหน่งคู่!');
+                        return;
+                    }
+                }
+            }
+        }
+
+        function revealAllCards() {
+            // Lock input during preview
+            const prevPaused = gameState.gamePaused;
+            gameState.gamePaused = true;
+
+            // Clear any pending selections to avoid mismatch after preview
+            gameState.flippedCards = [];
+
+            const board = document.getElementById('gameBoard');
+            if (board) {
+                board.classList.add('reveal-flash');
+                setTimeout(() => board.classList.remove('reveal-flash'), 500);
+            }
+
+            const candidates = Array.from(document.querySelectorAll('.card'))
+                .filter(card => !card.classList.contains('flipped'));
+
+            candidates.forEach(card => card.classList.add('peek'));
+            showFloatingMessage('โชว์ทุกใบ 3 วิ!');
+
+            setTimeout(() => {
+                candidates.forEach(card => card.classList.remove('peek'));
+                showFloatingMessage('ซ่อนการ์ดแล้ว');
+                gameState.flippedCards = [];
+                gameState.gamePaused = prevPaused;
+            }, 3000);
+        }
+
+        function showQuiz(cardId) {
+            // Check cooldown
+            const now = Date.now();
+            if (now - gameState.lastQuizTime < QUIZ_COOLDOWN) {
+                // Give bonus instead if in cooldown
+                gameState.score += 50;
+                showFloatingMessage('โบนัส +50 คะแนน! (คูลดาวน์)');
+                return;
+            }
+            
+            showMascotMessage('quiz');
+            
+            let quiz;
+            let questionSet;
+            let usedQuestions;
+            
+            // Determine which question set to use based on card ID
+            if (cardId === 7) {
+                // Check if we've reached the limit for card 7 quizzes (9 max, not 10)
+                if (gameState.card7QuizCount >= 9) {
+                    gameState.score += 50;
+                    showFloatingMessage('โบนัส +50 คะแนน! (เกินจำนวนคำถาม)');
+                    return;
+                }
+                questionSet = card7Questions;
+                usedQuestions = gameState.usedCard7Questions;
+                gameState.card7QuizCount++;
+                if (gameState.quizStats && gameState.quizStats[7]) { gameState.quizStats[7].shown++; }
+            } else if (cardId === 11) {
+                // Check if we've reached the limit for card 11 quizzes (9 max, not 10)
+                if (gameState.card11QuizCount >= 9) {
+                    gameState.score += 50;
+                    showFloatingMessage('โบนัส +50 คะแนน! (เกินจำนวนคำถาม)');
+                    return;
+                }
+                questionSet = card11Questions;
+                usedQuestions = gameState.usedCard11Questions;
+                gameState.card11QuizCount++;
+                if (gameState.quizStats && gameState.quizStats[11]) { gameState.quizStats[11].shown++; }
+            } else {
+                // Fallback to original questions for other cards
+                questionSet = [
+                    {
+                        question: "ควรล้างถังเก็บน้ำทุกกี่เดือน?",
+                        options: ["3 เดือน", "6 เดือน", "12 เดือน", "24 เดือน"],
+                        correct: 1
+                    },
+                    {
+                        question: "น้ำสะอาดควรมีค่า pH เท่าไหร่?",
+                        options: ["5.5-6.5", "6.5-8.5", "8.5-9.5", "9.5-10.5"],
+                        correct: 1
+                    }
+                ];
+                usedQuestions = new Set();
+            }
+            
+            // Pause the game
+            pauseGame();
+            
+            // Get available questions (not used yet)
+            const availableQuestions = questionSet.filter((_, index) => !usedQuestions.has(index));
+            
+            // If all questions used, reset the used set
+            if (availableQuestions.length === 0) {
+                usedQuestions.clear();
+                quiz = questionSet[Math.floor(Math.random() * questionSet.length)];
+            } else {
+                quiz = availableQuestions[Math.floor(Math.random() * availableQuestions.length)];
+            }
+            
+            // Mark this question as used
+            const questionIndex = questionSet.indexOf(quiz);
+            usedQuestions.add(questionIndex);
+            
+            const modal = document.getElementById('quizModal');
+            const questionEl = document.getElementById('quizQuestion');
+            const optionsEl = document.getElementById('quizOptions');
+            const timerEl = document.getElementById('quizTimer');
+            
+            questionEl.textContent = quiz.question;
+            optionsEl.innerHTML = '';
+            
+            quiz.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'w-full p-3 bg-blue-100 hover:bg-blue-200 rounded-lg transition-colors text-left';
+                button.textContent = `${String.fromCharCode(65 + index)}) ${option}`;
+                button.addEventListener('click', () => handleQuizAnswer(index, quiz.correct, modal, cardId));
+                optionsEl.appendChild(button);
+            });
+            
+            // Start quiz timer
+            gameState.quizTimeLeft = QUIZ_TIME_LIMIT;
+            timerEl.textContent = gameState.quizTimeLeft;
+            
+            gameState.quizTimer = setInterval(() => {
+                gameState.quizTimeLeft--;
+                timerEl.textContent = gameState.quizTimeLeft;
+                
+                if (gameState.quizTimeLeft <= 0) {
+                    clearInterval(gameState.quizTimer);
+                    handleQuizAnswer(-1, quiz.correct, modal, cardId); // Time up
+                }
+            }, 1000);
+            
+            modal.classList.remove('hidden');
+        }
+
+        function handleQuizAnswer(selected, correct, modal, cardId) {
+            clearInterval(gameState.quizTimer);
+            gameState.quizTotal++;
+            gameState.lastQuizTime = Date.now();
+            
+            if (selected === correct) {
+                if (gameState.quizStats && gameState.quizStats[cardId]) { gameState.quizStats[cardId].correct++; }
+                gameState.quizCorrect++;
+                
+                // Calculate speed bonus
+                const speedBonus = Math.ceil((gameState.quizTimeLeft / QUIZ_TIME_LIMIT) * SPEED_BONUS_MAX);
+                gameState.score += speedBonus;
+                
+                // Show floating success message
+                showFloatingAnswerMessage(`✅ ตอบถูก! +${speedBonus} คะแนน`, 'success');
+            } else if (selected === -1) {
+                showFloatingAnswerMessage('⏰ หมดเวลา!', 'timeout');
+            } else {
+                showFloatingAnswerMessage('❌ ยังไม่ถูก', 'wrong');
+            }
+            
+            modal.classList.add('hidden');
+            
+            // Resume game after short delay
+            resumeGame();
+            
+            updateDisplay();
+        }
+        
+        function showFloatingAnswerMessage(message, type) {
+            const messageElement = document.createElement('div');
+            messageElement.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[2001] pointer-events-none text-3xl font-bold text-white text-shadow-lg';
+            
+            // Set color based on type
+            if (type === 'success') {
+                messageElement.style.color = '#10b981';
+                messageElement.style.textShadow = '0 0 20px rgba(16, 185, 129, 0.8), 0 0 40px rgba(16, 185, 129, 0.6)';
+            } else if (type === 'wrong') {
+                messageElement.style.color = '#ef4444';
+                messageElement.style.textShadow = '0 0 20px rgba(239, 68, 68, 0.8), 0 0 40px rgba(239, 68, 68, 0.6)';
+            } else {
+                messageElement.style.color = '#f59e0b';
+                messageElement.style.textShadow = '0 0 20px rgba(245, 158, 11, 0.8), 0 0 40px rgba(245, 158, 11, 0.6)';
+            }
+            
+            messageElement.textContent = message;
+            messageElement.style.animation = 'floatingAnswerMessage 3s ease-out forwards';
+            
+            document.body.appendChild(messageElement);
+            
+            // Remove after animation
+            setTimeout(() => {
+                if (messageElement.parentNode) {
+                    messageElement.remove();
+                }
+            }, 3000);
+        }
+
+        function shuffleCards() {
+            const cards = Array.from(document.querySelectorAll('.card'));
+            const gameBoard = document.getElementById('gameBoard');
+            
+            // Add shuffle animation
+            cards.forEach(card => {
+                card.classList.add('shuffle-animation');
+            });
+            
+            setTimeout(() => {
+                // Shuffle positions
+                for (let i = cards.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const temp = cards[i].nextSibling;
+                    gameBoard.insertBefore(cards[i], cards[j].nextSibling);
+                    gameBoard.insertBefore(cards[j], temp);
+                }
+                
+                // Remove animation class
+                cards.forEach(card => {
+                    card.classList.remove('shuffle-animation');
+                });
+            }, 500);
+        }
+
+        function addToCollection(cardInfo, score) {
+            const collectionItem = {
+                ...cardInfo,
+                score: score,
+                timestamp: Date.now()
+            };
+            
+            gameState.collectedCards.push(collectionItem);
+            updateCollectionDisplay();
+        }
+        
+        function checkCollectionMilestones() {
+            const collectionSize = gameState.collectedCards.length;
+            
+            // Milestone bonuses
+            if (collectionSize === 5) {
+                const bonus = 1000;
+                gameState.score += bonus;
+                showFloatingMessage(`🎉 สะสม 5 คู่! โบนัส +${bonus} คะแนน!`);
+                showMascotMessage('milestone');
+            } else if (collectionSize === 10) {
+                const bonus = 2500;
+                gameState.score += bonus;
+                gameState.timeLeft += 15;
+                showFloatingMessage(`🔥 สะสม 10 คู่! โบนัส +${bonus} คะแนน + 15 วิ!`);
+                showMascotMessage('milestone');
+            } else if (collectionSize === 15) {
+                const bonus = 5000;
+                gameState.score += bonus;
+                gameState.timeLeft += 20;
+                showFloatingMessage(`⭐ สะสม 15 คู่! โบนัส +${bonus} คะแนน + 20 วิ!`);
+                showMascotMessage('milestone');
+            } else if (collectionSize === 20) {
+                const bonus = 10000;
+                gameState.score += bonus;
+                gameState.timeLeft += 30;
+                showFloatingMessage(`👑 สะสม 20 คู่! โบนัส +${bonus} คะแนน + 30 วิ!`);
+                showMascotMessage('milestone');
+            } else if (collectionSize >= 25 && collectionSize % 5 === 0) {
+                const bonus = collectionSize * 500;
+                gameState.score += bonus;
+                gameState.timeLeft += 5;
+                showFloatingMessage(`💎 สะสม ${collectionSize} คู่! โบนัส +${bonus} คะแนน + 5 วิ!`);
+                showMascotMessage('milestone');
+            }
+        }
+        
+        function replaceMatchedCards(card1, card2) {
+            // Draw new cards from deck
+            const newCard1 = drawCardFromDeck();
+            const newCard2 = drawCardFromDeck();
+            
+            // Update board cards array
+            const card1Index = Array.from(document.querySelectorAll('.card')).indexOf(card1);
+            const card2Index = Array.from(document.querySelectorAll('.card')).indexOf(card2);
+            
+            if (card1Index !== -1) gameState.boardCards[card1Index] = newCard1;
+            if (card2Index !== -1) gameState.boardCards[card2Index] = newCard2;
+            
+            // Update card elements
+            updateCardElement(card1, newCard1, newCard1.uniqueId);
+            updateCardElement(card2, newCard2, newCard2.uniqueId);
+            
+            const deckCount = gameState.deck.length;
+            showFloatingMessage(`ไพ่ใหม่เติมเข้ามาแล้ว! (เหลือในกอง: ${deckCount})`);
+        }
+        
+        function updateCardElement(cardElement, newCardData, uniqueId) {
+            // Update data attributes
+            cardElement.dataset.cardId = newCardData.id;
+            cardElement.dataset.uniqueId = uniqueId;
+            cardElement.dataset.effect = newCardData.effect || '';
+            cardElement.dataset.special = newCardData.special || '';
+            cardElement.dataset.multiplier = newCardData.multiplier || 1;
+            cardElement.dataset.tier = newCardData.tier || '';
+            
+            // Update card back image and tier class
+            const cardBack = cardElement.querySelector('.card-back');
+            const cardBackImg = cardBack.querySelector('img');
+            const cardBackText = cardBack.querySelector('div');
+            
+            // Remove old tier classes
+            cardBack.classList.remove('tier1', 'tier2', 'tier3');
+            if (newCardData.tier) {
+                cardBack.classList.add(newCardData.tier);
+            }
+            
+            // Update image
+            cardBackImg.src = newCardData.image;
+            cardBackImg.alt = newCardData.name;
+            cardBackText.textContent = newCardData.name;
+            
+            // Reset card state with animation
+            cardElement.style.opacity = '0';
+            cardElement.style.transform = 'scale(0.8)';
+            cardElement.style.pointerEvents = 'auto';
+            cardElement.classList.remove('flipped', 'peek', 'singleton-fade');
+            cardElement.style.animation = 'none';
+            void cardElement.offsetWidth; // reflow to reset animation state
+            cardElement.style.animation = '';
+            // Animate card appearance
+            setTimeout(() => {
+                cardElement.style.transition = 'all 0.5s ease';
+                cardElement.style.opacity = '1';
+                cardElement.style.transform = 'scale(1)';
+                
+                // Add birth effect
+                cardElement.style.boxShadow = '0 0 20px rgba(59, 130, 246, 0.8)';
+                setTimeout(() => {
+                    cardElement.style.boxShadow = '';
+                    cardElement.style.transition = '';
+                }, 1000);
+            }, 100);
+        }
+
+        function updateCollectionDisplay() {
+            const collectionPile = document.getElementById('collectionPile');
+            const collectedPairs = document.getElementById('collectedPairs');
+            const collectionScore = document.getElementById('collectionScore');
+            
+            collectedPairs.textContent = gameState.collectedCards.length;
+            
+            // Calculate collection bonus display
+            const currentBonus = gameState.collectedCards.length * 50;
+            collectionScore.textContent = `${gameState.collectionScore} (+${currentBonus}/คู่)`;
+            
+            // Clear and rebuild collection display
+            collectionPile.innerHTML = '';
+            
+            gameState.collectedCards.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `collection-item rounded-lg border-2 overflow-hidden aspect-[3/4] bg-white ${item.tier || ''}`;
+                
+                itemDiv.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover rounded-lg" 
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="text-blue-600 text-xs p-1 font-bold flex items-center justify-center w-full h-full" style="display: none;">${item.name}</div>
+                `;
+                
+                collectionPile.appendChild(itemDiv);
+            });
+        }
+
+        function showFloatingMessage(message) {
+            gameState.messageQueue.push(message);
+            processMessageQueue();
+        }
+
+        function processMessageQueue() {
+            if (gameState.messageQueue.length === 0) return;
+            
+            const message = gameState.messageQueue.shift();
+            const messageElement = document.createElement('div');
+            messageElement.className = 'floating-message';
+            messageElement.textContent = message;
+            
+            document.body.appendChild(messageElement);
+            
+            // Remove after animation
+            setTimeout(() => {
+                if (messageElement.parentNode) {
+                    messageElement.remove();
+                }
+                // Process next message with delay
+                if (gameState.messageQueue.length > 0) {
+                    setTimeout(processMessageQueue, 500);
+                }
+            }, 2000);
+        }
+
+        function pauseGame() {
+            if (gameState.gamePaused) return;
+            
+            gameState.gamePaused = true;
+            clearInterval(gameState.gameTimer);
+            clearInterval(gameState.shuffleTimer);
+            
+            // Show pause indicator
+            document.getElementById('pauseIndicator').classList.remove('hidden');
+            document.getElementById('timeProgressBar').classList.add('paused-bar');
+            
+            // Disable all card interactions
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.style.pointerEvents = 'none';
+            });
+        }
+        
+        function resumeGame() {
+            if (!gameState.gamePaused) return;
+            
+            // Countdown before resume
+            setTimeout(() => {
+                gameState.gamePaused = false;
+                
+                // Hide pause indicator
+                document.getElementById('pauseIndicator').classList.add('hidden');
+                document.getElementById('timeProgressBar').classList.remove('paused-bar');
+                
+                // Re-enable card interactions
+                const cards = document.querySelectorAll('.card');
+                cards.forEach(card => {
+                    if (!card.classList.contains('flipped')) {
+                        card.style.pointerEvents = 'auto';
+                    }
+                });
+                
+                // Restart timers
+                startTimer();
+                startShuffleTimer();
+            }, 400); // 400ms countdown
+        }
+
+        function startTimer() {
+            if (gameState.gameTimer) clearInterval(gameState.gameTimer);
+            
+            gameState.gameTimer = setInterval(() => {
+                if (!gameState.gamePaused) {
+                    gameState.timeLeft--;
+                    updateDisplay();
+                    
+                    if (gameState.timeLeft <= 0) {
+                        endGame();
+                    }
+                }
+            }, 1000);
+        }
+
+        function startShuffleTimer() {
+            if (gameState.shuffleTimer) clearInterval(gameState.shuffleTimer);
+            
+            gameState.shuffleTimer = setInterval(() => {
+                if (!gameState.gamePaused) {
+                    shuffleCards();
+                    showFloatingMessage('การ์ดถูกสลับตำแหน่งแล้ว!');
+                }
+            }, 15000);
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(gameState.timeLeft / 60);
+            const seconds = gameState.timeLeft % 60;
+            document.getElementById('timeDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            document.getElementById('scoreDisplay').textContent = gameState.score;
+            document.getElementById('pairsDisplay').textContent = gameState.matchedPairs;
+            
+            // Update progress bar
+            const progressBar = document.getElementById('timeProgressBar');
+            const percentage = (gameState.timeLeft / 90) * 100;
+            progressBar.style.width = `${percentage}%`;
+            
+            // Update time color based on remaining time
+            const timeDisplay = document.getElementById('timeDisplay');
+            if (gameState.timeLeft <= 15) {
+                timeDisplay.className = 'text-xl font-bold text-red-600';
+                progressBar.classList.add('time-warning');
+                // Show time warning message only once
+                if (gameState.timeLeft === 15) {
+                    showMascotMessage('timeWarning');
+                }
+            } else if (gameState.timeLeft <= 30) {
+                timeDisplay.className = 'text-xl font-bold text-orange-600';
+                progressBar.classList.remove('time-warning');
+            } else {
+                timeDisplay.className = 'text-xl font-bold text-blue-600';
+                progressBar.classList.remove('time-warning');
+            }
+        }
+
+        function getPlayerStats() {
+            const saved = localStorage.getItem('mwaMemoryGame');
+            if (saved) {
+                const players = JSON.parse(saved);
+                const key = `${gameState.playerData.name}_${gameState.playerData.department}`;
+                return players[key] || { 
+                    highScore: 0, 
+                    gamesPlayed: 0, 
+                    totalPairs: 0, 
+                    quizCorrect: 0, 
+                    quizTotal: 0 
+                };
+            }
+            return { 
+                highScore: 0, 
+                gamesPlayed: 0, 
+                totalPairs: 0, 
+                quizCorrect: 0, 
+                quizTotal: 0 
+            };
+        }
+
+        function updatePlayerStats(score, pairs, quizCorrect, quizTotal) {
+            const saved = localStorage.getItem('mwaMemoryGame') || '{}';
+            const players = JSON.parse(saved);
+            const key = `${gameState.playerData.name}_${gameState.playerData.department}`;
+            
+            if (!players[key]) {
+                players[key] = {
+                    ...gameState.playerData,
+                    highScore: 0,
+                    gamesPlayed: 0,
+                    totalPairs: 0,
+                    quizCorrect: 0,
+                    quizTotal: 0
+                };
+            }
+            
+            const isNewRecord = score > players[key].highScore;
+            players[key].highScore = Math.max(score, players[key].highScore);
+            players[key].gamesPlayed++;
+            players[key].totalPairs += pairs;
+            players[key].quizCorrect += quizCorrect;
+            players[key].quizTotal += quizTotal;
+            
+            localStorage.setItem('mwaMemoryGame', JSON.stringify(players));
+            return isNewRecord;
+        }
+
+        function showPersonalStats() {
+            const stats = getPlayerStats();
+            const statsDiv = document.getElementById('personalStats');
+            
+            const quizAccuracy = stats.quizTotal > 0 ? Math.round((stats.quizCorrect / stats.quizTotal) * 100) : 0;
+            
+            statsDiv.innerHTML = `
+                <div class="flex justify-between">
+                    <span>High Score:</span>
+                    <span class="font-bold text-yellow-600">${stats.highScore}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>เล่นไปแล้ว:</span>
+                    <span class="font-bold">${stats.gamesPlayed} ครั้ง</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>คู่ที่สะสมทั้งหมด:</span>
+                    <span class="font-bold">${stats.totalPairs} คู่</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>Quiz ตอบถูก:</span>
+                    <span class="font-bold">${stats.quizCorrect}/${stats.quizTotal}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>ความแม่นยำ Quiz:</span>
+                    <span class="font-bold text-green-600">${quizAccuracy}%</span>
+                </div>
+            `;
+            
+            document.getElementById('statsModal').classList.remove('hidden');
+        }
+
+        function loadLeaderboard() {
+            const saved = localStorage.getItem('mwaMemoryGame');
+            if (!saved) return [];
+            
+            const players = JSON.parse(saved);
+            return Object.values(players)
+                .sort((a, b) => b.highScore - a.highScore)
+                .slice(0, 10);
+        }
+
+        function showLeaderboard() {
+            const leaderboard = loadLeaderboard();
+            const listDiv = document.getElementById('leaderboardList');
+            
+            if (leaderboard.length === 0) {
+                listDiv.innerHTML = '<div class="text-center text-gray-500">ยังไม่มีข้อมูล</div>';
+            } else {
+                listDiv.innerHTML = leaderboard.map((player, index) => `
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full ${index < 3 ? 'bg-yellow-500' : 'bg-gray-400'} flex items-center justify-center text-white font-bold">
+                                ${index + 1}
+                            </div>
+                            <div>
+                                <div class="font-semibold">${player.name}</div>
+                                <div class="text-sm text-gray-600">${player.department}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-lg">${player.highScore}</div>
+                            <div class="text-sm text-gray-600">${player.gamesPlayed} เกม</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('leaderboardModal').classList.remove('hidden');
+        }
+
+        function endGame() {
+            gameState.gameEnded = true;
+            
+            // Clear all timers
+            clearInterval(gameState.gameTimer);
+            clearInterval(gameState.shuffleTimer);
+            if (gameState.quizTimer) clearInterval(gameState.quizTimer);
+            
+            // Disable all interactions
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.style.pointerEvents = 'none';
+            });
+            
+            const isNewRecord = updatePlayerStats(
+                gameState.score, 
+                gameState.matchedPairs, 
+                gameState.quizCorrect, 
+                gameState.quizTotal
+            );
+            const stats = getPlayerStats();
+            
+            // Update final score display
+            document.getElementById('finalScore').textContent = gameState.score;
+            const nameEl = document.getElementById('finalPlayerName');
+            if (nameEl) nameEl.textContent = (gameState.playerData && gameState.playerData.name) ? gameState.playerData.name : 'ผู้เล่น';
+            const q7El = document.getElementById('finalQuiz7');
+            if (q7El && gameState.quizStats && gameState.quizStats[7]) q7El.textContent = `${gameState.quizStats[7].correct}/${gameState.quizStats[7].shown}`;
+            const q11El = document.getElementById('finalQuiz11');
+            if (q11El && gameState.quizStats && gameState.quizStats[11]) q11El.textContent = `${gameState.quizStats[11].correct}/${gameState.quizStats[11].shown}`;
+
+            document.getElementById('finalPairs').textContent = gameState.matchedPairs;
+            document.getElementById('finalQuizCorrect').textContent = `${gameState.quizCorrect}/${gameState.quizTotal}`;
+            document.getElementById('finalHighScore').textContent = stats.highScore;
+            document.getElementById('finalGamesPlayed').textContent = stats.gamesPlayed;
+            
+            if (isNewRecord) {
+                document.getElementById('newRecord').classList.remove('hidden');
+            }
+            
+            document.getElementById('gameOverModal').classList.remove('hidden');
+            showMascotMessage('gameEnd');
+        }
+
+        function restartGame() {
+            document.getElementById('gameOverModal').classList.add('hidden');
+            document.getElementById('newRecord').classList.add('hidden');
+            
+            // Clear collection display
+            document.getElementById('collectionPile').innerHTML = '';
+            
+            // Re-enable interactions
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.style.pointerEvents = 'auto';
+            
+            // Restart game
+            startGame();
+        }
+
+        function backToStart() {
+            document.getElementById('gameOverModal').classList.add('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('registrationModal').classList.remove('hidden');
+            
+            // Clear timers
+            if (gameState.gameTimer) clearInterval(gameState.gameTimer);
+            if (gameState.shuffleTimer) clearInterval(gameState.shuffleTimer);
+            if (gameState.quizTimer) clearInterval(gameState.quizTimer);
+            
+            // Reset form
+            document.getElementById('registrationForm').reset();
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97e9305fa1e345c0',t:'MTc1Nzc4MjcwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();
+        // --- How To Play modal logic ---
+        function mapSpecialLabel(sp) {
+            const map = {
+                'time': 'เพิ่มเวลา',
+                'hint': 'ใบ้ตำแหน่ง',
+                'swap': 'สลับกระดาน',
+                'shuffle': 'สลับกระดาน',
+                'quiz': 'คำถามพิเศษ',
+                'reveal': 'โชว์ทั้งกระดาน 3 วิ',
+                'ultimate': 'คูณคะแนน + เพิ่มเวลา',
+                'freeze': 'หยุดเวลา',
+                'penalty': 'หักคะแนน',
+                'bonus': 'โบนัสคะแนน'
+            };
+            return map[sp] || '';
+        }
+
+        function populateHowToCards() {
+            const list = document.getElementById('howToCardList');
+            if (!list) return;
+            list.innerHTML = '';
+            (cardData || []).forEach(c => {
+                const sp = c.special || (c.multiplier ? 'multiplier' : '');
+                const spText = c.multiplier ? ('คะแนนคูณ ' + c.multiplier + ' เท่า') : (mapSpecialLabel(sp) || '');
+                const effectText = c.effect || (spText ? spText : '');
+                const item = document.createElement('div');
+                item.className = "rounded-xl border border-gray-100 shadow-sm overflow-hidden bg-white";
+                item.innerHTML = `
+                    <div class="p-3 flex items-center gap-3">
+                        <div class="w-16 h-24 rounded-lg overflow-hidden border bg-white shrink-0">
+                            <img src="${c.image}" alt="${c.name}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-gray-800 truncate">${c.name}</div>
+                            ${spText ? `<div class="text-xs text-blue-700 mt-0.5">${spText}</div>` : ''}
+                            ${effectText ? `<div class="text-xs text-gray-600 mt-1">${effectText}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function openHowToModal() {
+            populateHowToCards();
+            const modal = document.getElementById('howToModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+        function closeHowToModal() {
+            const modal = document.getElementById('howToModal');
+            if (modal) modal.classList.add('hidden');
+        }
+</script>
+    <div id="howToModal" class="fixed inset-0 bg-black/70 hidden z-50 flex items-center justify-center">
+      <div class="max-w-5xl w-[95vw] max-h-[85vh] overflow-hidden bg-white rounded-2xl shadow-2xl">
+        <div class="flex items-center justify-between px-6 py-4 border-b">
+          <h2 class="text-xl font-bold text-gray-800">วิธีเล่น & กติกา</h2>
+          <button id="closeHowToBtn" class="text-gray-500 hover:text-gray-700 text-2xl leading-none">×</button>
+        </div>
+        <div class="px-6 py-4 space-y-4 overflow-y-auto" style="max-height: 70vh;">
+          <div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
+            <h4 class="font-semibold mb-2 text-base">เป้าหมายของเกม</h4>
+            <p class="text-sm text-gray-700">
+              คุณมีเวลา "1 นาที 30 วินาที" เพื่อจับคู่ไพ่บนกระดานให้ได้มากที่สุดเพื่อสะสมคะแนน.
+              เมื่อจับคู่สำเร็จ ไพ่คู่ใหม่จะถูกเติมเข้ามาแทนที่โดยอัตโนมัติ.
+            </p>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+              <h4 class="font-semibold mb-2 text-base">ระบบคะแนนและเวลา</h4>
+              <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1">
+                <li>- คะแนนพื้นฐาน: ทุกครั้งที่จับคู่ไพ่ได้ "จะได้รับ +100 คะแนน"</li>
+                <li>- โบนัสคะแนนสะสม: สำหรับทุกคู่ที่คุณเก็บได้ในคลัง คุณจะได้รับโบนัสเพิ่ม "+50 คะแนน"</li>
+                <li>- โบนัสเวลา (Milestone): เมื่อสะสมครบ "10, 15, 20 คู่" จะได้รับเวลาเพิ่ม "15, 20, 30 วินาที" ตามลำดับ.</li>
+                <li>- โบนัสต่อเนื่อง: ทุกๆ 5 คู่ ที่สะสมได้หลัง 25 คู่ขึ้นไป จะได้รับเวลาเพิ่ม "5 วินาที".</li>
+              </ul>
+            </div>
+         
+          </div>
+
+          <h3 class="text-lg font-semibold">ความสามารถของไพ่</h3>
+          <div id="howToCardList" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+
+          <div class="pt-2">
+            <button id="howToStartBtn" class="w-full bg-blue-600 text-white rounded-xl py-3 font-semibold hover:bg-blue-700 transition-colors">
+              เริ่มเล่นเลย
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+</body>
+</html>
